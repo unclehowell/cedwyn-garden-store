@@ -24,6 +24,12 @@ const hosted = u => { const k = IMGMAP[String(u || '').split('?')[0]]; return k 
 const img = (u, w) => !u ? '' : u.startsWith(IMG_BASE) ? (w <= 400 ? u.replace(/-800\.webp$/, '-400.webp') : u) : u + (u.includes('?') ? '&' : '?') + 'width=' + w;
 const PLANT = /plant|shrub|grass|flower|bulb|tree|perennial|herb|fern|climber|hedg|lily|lilies|rose|fruit|seed|succulent|cact|palm|bamboo|phormium|hosta|alpine|bedding/i;
 const isPlant = p => PLANT.test(p.ty + ' ' + p.tg.join(' ') + ' ' + p.t);
+const PLANT_STORIES = {
+  'convallaria-majalis-lily-of-the-valley': { url: '/blog/p/plant-story-lily-of-the-valley-2026-11-28/', title: "The Lily of the Valley and the Dragon of St Leonard's Forest" },
+  'sambucus-nigra-elderberry-tree-2-litre-pot': { url: '/blog/p/plant-story-elder-mother-2026-11-29/', title: 'Ask the Elder Mother First: The Folklore of the Elder Tree' },
+  'holly-ilex-aquifolium': { url: '/blog/p/plant-story-holly-king-2026-11-30/', title: 'The Holly King and the Hedge That Was Never Cut Down' },
+  'ladys-mantle': { url: '/blog/p/plant-story-ladys-mantle-2026-12-01/', title: 'The Little Alchemist in the Morning Dew' }
+};
 const slug = s => String(s || 'other').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other';
 
 // 0.4.0: Google (schema.org Product/Offer, Merchant Center feed, sitemap) + agents (WebMCP, MCP endpoint, dropship JSON).
@@ -336,6 +342,7 @@ ${WEBMCP}`;
 async function product(env, h) {
   const cat = await catalogue(env), p = cat.products.find(x => x.h === h);
   if (!p) return null;
+  const story = PLANT_STORIES[p.h];
   const vrows = p.v.length > 1 ? `<table class="gs-vt"><tbody>${p.v.map(v => `<tr><td>${esc(v[0])}</td><td>${gbp(v[1])}${v[2] ? '' : ' <span class="gs-out">sold out</span>'}</td><td><a href="${esc(buyUrl(p.h, v[3]))}" target="_blank" rel="noopener">Buy ↗</a></td></tr>`).join('')}</tbody></table>` : '';
   const price = p.p === p.pm ? gbp(p.p) : gbp(p.p) + ' – ' + gbp(p.pm);
   const body = `${navBar()}
@@ -349,7 +356,8 @@ ${p.a ? '' : '<p class="gs-out">Sold out at Garden City right now.</p>'}
 <a class="gs-buy big" id="gs-buy" href="${esc(buyUrl(p.h))}" target="_blank" rel="noopener" data-buy="${esc(p.h)}">Add to cart on Garden City ↗</a>
 <p class="gs-note">Opens Garden City's own page for this plant in a new tab. She takes the order, the payment and the delivery; we never take payment.</p>
 ${vrows}
-${p.d ? `<p style="margin-top:12px">${esc(p.d)}</p>` : ''}</div></div>
+${p.d ? `<p style="margin-top:12px">${esc(p.d)}</p>` : ''}
+${story ? `<p class="gs-note gs-story"><a href="${esc(story.url)}">Read the plant story: ${esc(story.title)} →</a></p>` : ''}</div></div>
 ${footer(await gbEntries(env))}
 <script>(function(){var m=document.getElementById('gs-main');[].forEach.call(document.querySelectorAll('.gs-th a'),function(a){a.addEventListener('click',function(e){e.preventDefault();if(m)m.src=a.dataset.big})})})();</script>
 ${WEBMCP}`;
